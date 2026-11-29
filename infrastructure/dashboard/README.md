@@ -19,23 +19,35 @@ All commands run from the repo folder (`BIF/`). Python is the team venv, see the
 
 ### 1. Pull the data (Bloomberg PC)
 
+**Anyone on the team can run this on their own Bloomberg login: follow [RUNBOOK.md](RUNBOOK.md).**
+On Windows it is two double-clicks: `setup_bloomberg_pc.bat` once per PC, then `run_pull.bat`.
+
 The Terminal must be open and logged in. Use the next unused report number:
 
 ```
+python infrastructure/dashboard/check_bloomberg.py        # optional: checks the PC, pulls nothing
 python infrastructure/dashboard/pull_data.py 1
+python infrastructure/dashboard/pull_data.py 1 --as-of 2026-11-30   # month-end, pulled on a later day
 ```
 
-This takes a few minutes. It pulls the holdings and prices, computes the risk numbers,
-saves them in `reports/report1/data/`, and **builds the PDF automatically**:
+The pull checks the PC first and stops with a clear message if Bloomberg isn't connected, the BIF
+portfolio isn't visible from this login, or Bloomberg has blocked the login (`WORKFLOW_REVIEW_NEEDED`).
+It then pulls the holdings and prices, computes the risk numbers, saves them in
+`reports/report1/data/`, **builds the PDF automatically**:
 
 ```
 reports/report1/risk_dashboard_report1.pdf
 ```
 
-The PDF already has every number and chart. Only the commentary box is a grey placeholder.
+and copies data + PDF to `BIF-risk-team-shared-data/report1/dashboard/` (plus a row in that report's
+`Bloomberg log.xlsx`). The PDF already has every number and chart. Only the commentary box is a grey
+placeholder.
+
+Daily holdings since inception cost one Bloomberg request per day, so they are saved as
+`data/holdings_history.csv` and the next pull only requests new days.
 
 **NAV.** BIF is a simulated fund, so PORT holds no cash. Put the fund's start capital in
-`members/oscar-butler/dashboard testing/data/fund_capital.csv` (OneDrive only, never git):
+`BIF-risk-team-shared-data/fund/fund_capital.csv` (OneDrive only, never git):
 
 ```
 date,amount
@@ -44,8 +56,10 @@ date,amount
 
 Add a row for any later top-up (+) or withdrawal (−). The pull then sets NAV = capital + P&L
 since inception (rebuilt from end-of-day holdings, dividends ignored) and cash = NAV − holdings.
-Without it, a cash file (`fund_cash.csv`, `date,cash`) is used if filled; otherwise the % NAV
+Without it, a cash file (`fund/fund_cash.csv`, `date,cash`) is used if filled; otherwise the % NAV
 figures use gross market value and the page says so. `--nav 3000000` overrides NAV for one pull.
+The shared folder is found automatically in the usual OneDrive places; set the `BIF_SHARED`
+environment variable if yours is somewhere else.
 
 ### 2. Write the commentary (any machine)
 
@@ -138,7 +152,11 @@ report's `data/`.
 
 ```
 infrastructure/dashboard/
-  pull_data.py          step 1, Bloomberg pull (then builds the PDF)
+  RUNBOOK.md            step 1 for anyone running the pull on their own Bloomberg login
+  run_pull.bat          Windows: check the PC, then pull (double-click)
+  setup_bloomberg_pc.bat  Windows: one-time Python + blpapi setup on a Bloomberg PC
+  check_bloomberg.py    checks the PC is ready (2 tiny requests, no portfolio data)
+  pull_data.py          step 1, Bloomberg pull (then builds the PDF and copies it to OneDrive)
   build_report.py       step 3, rebuild the PDF from data + commentary
   design/               shared by every report: change the look here, once
     config.py           fund and sleeve IDs, sleeve -> team map, limits, tile list, method settings

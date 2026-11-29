@@ -3,11 +3,38 @@ from __future__ import annotations
 
 import datetime as dt
 
-import blpapi
 import pandas as pd
+
+try:
+    import blpapi
+except ImportError as e:  # explain instead of a bare traceback
+    raise ImportError("blpapi is not installed in this Python. See infrastructure/dashboard/RUNBOOK.md, step 2 "
+                      "(or run setup_bloomberg_pc.bat).") from e
 
 HOST, PORT = "localhost", 8194
 REFDATA = "//blp/refdata"
+
+BLOCKED_HELP = ("Bloomberg has blocked API requests for the user logged in to this Terminal ({detail}).\n"
+                "This is a flag on the Bloomberg account, not a bug in the code. STOP: do not run the pull again,\n"
+                "because repeated attempts can make the review worse. The account holder should type HELP HELP in the\n"
+                "Terminal and ask Bloomberg support about 'Workflow review needed' / API data limits.")
+
+
+class BloombergBlocked(RuntimeError):
+    """Bloomberg refused the request because of a limit or review on the logged-in account."""
+
+
+def _blocked_detail(el) -> str | None:
+    """'category LIMIT ...' text if an error element is an account limit/review, else None."""
+    text = str(el)
+    if "WORKFLOW_REVIEW" in text or "category = \"LIMIT\"" in text or "category = LIMIT" in text:
+        return " ".join(text.split())[:300]
+    try:
+        if el.hasElement("category") and el.getElementAsString("category") == "LIMIT":
+            return " ".join(text.split())[:300]
+    except Exception:  # noqa: BLE001  (element shapes vary by request type)
+        pass
+    return None
 
 
 def _to_py(el: blpapi.Element):
@@ -27,10 +54,13 @@ class Bloomberg:
         self.session = blpapi.Session(opts)
         self.timeout_ms = timeout_ms
         self.warnings: list[str] = []
+        self.requests = 0  # requests sent this session (printed at the end of a pull)
         if not self.session.start():
-            raise ConnectionError("Could not start Bloomberg session. Is the Terminal open and logged in?")
+            raise ConnectionError("Could not connect to Bloomberg on this PC. Is the Bloomberg Terminal open and logged "
+                                  "in? (The API only works on the PC where the Terminal is running.)")
         if not self.session.openService(REFDATA):
-            raise ConnectionError(f"Could not open {REFDATA}")
+            raise ConnectionError(f"Connected to Bloomberg but could not open {REFDATA}. Log out of the Terminal and "
+                                  "back in, then try again.")
         self.service = self.session.getService(REFDATA)
 
     def __enter__(self):
@@ -42,6 +72,7 @@ class Bloomberg:
     def _send(self, request, max_wait_ms: int = 120000) -> list[blpapi.Message]:
         """Send a request and collect its responses. TIMEOUT only means nothing arrived yet."""
         self.session.sendRequest(request)
+        self.requests += 1
         msgs, waited = [], 0
         while True:
             ev = self.session.nextEvent(self.timeout_ms)
@@ -55,7 +86,11 @@ class Bloomberg:
             for msg in ev:
                 if etype in (blpapi.Event.PARTIAL_RESPONSE, blpapi.Event.RESPONSE):
                     if msg.hasElement("responseError"):
-                        raise RuntimeError(str(msg.getElement("responseError")))
+                        err = msg.getElement("responseError")
+                        detail = _blocked_detail(err)
+                        if detail:
+                            raise BloombergBlocked(BLOCKED_HELP.format(detail=detail))
+                        raise RuntimeError(str(err))
                     msgs.append(msg)
             if etype == blpapi.Event.RESPONSE:
                 return msgs
@@ -63,6 +98,9 @@ class Bloomberg:
     def _collect_errors(self, sd: blpapi.Element, sec: str) -> bool:
         """Record security/field errors as warnings. Returns False if the whole security failed."""
         if sd.hasElement("securityError"):
+            detail = _blocked_detail(sd.getElement("securityError"))
+            if detail:
+                raise BloombergBlocked(BLOCKED_HELP.format(detail=detail))
             self.warnings.append(f"{sec}: {sd.getElement('securityError').getElementAsString('message')}")
             return False
         if sd.hasElement("fieldExceptions"):
@@ -138,11 +176,15 @@ class Bloomberg:
         df.columns = [c.lower().replace(" ", "_") for c in df.columns]
         return df
 
-    def holdings_history(self, port_ids, start: dt.date, end: dt.date) -> tuple[pd.DataFrame, pd.DatetimeIndex]:
-        """End-of-day positions for every business day in [start, end]."""
-        dates = pd.bdate_range(start, end)
+    def holdings_history(self, port_ids, start: dt.date, end: dt.date,
+                         dates=None) -> tuple[pd.DataFrame, pd.DatetimeIndex]:
+        """End-of-day positions for every business day in [start, end] (or just `dates`).
+        One request per day, so callers should pass only the days they don't already have."""
+        dates = pd.bdate_range(start, end) if dates is None else pd.DatetimeIndex(dates)
         frames = []
-        for d in dates:
+        for i, d in enumerate(dates, 1):
+            if i % 10 == 0:
+                print(f"  ...holdings day {i} of {len(dates)}")
             h = self.portfolio(port_ids, "PORTFOLIO_MPOSITION", as_of=d.date())
             if not h.empty:
                 h["date"] = d

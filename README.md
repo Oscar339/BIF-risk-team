@@ -67,6 +67,12 @@ Bloomberg PCs only):
 %LOCALAPPDATA%\envs\bif-risk-team\Scripts\python -m pip install --index-url=https://blpapi.bloomberg.com/repository/releases/python/simple/ blpapi
 ```
 
+## Running the Bloomberg pull
+
+Anyone with a Bloomberg login can run the monthly risk dashboard pull: follow
+[`infrastructure/dashboard/RUNBOOK.md`](infrastructure/dashboard/RUNBOOK.md) (download the ZIP,
+double-click two files, no git needed).
+
 ## House rules
 
 1. Work in your own `members/<first-last>/` folder. Shared code goes in `infrastructure/`;

@@ -22,6 +22,17 @@
   its commentary mentions the old 200% gross limit: tidy when next changing the design.
 - Bloomberg PC venv recreated 2026-11-07 with uv + Python 3.13 (`%LOCALAPPDATA%\envs\bif-risk-team`).
   No git installed on this PC.
+- 2026-11-29 (bloomberg, different PC, also no git) venv recreated: uv was already in
+  `%USERPROFILE%\.local\bin\uv.exe` (not on PATH); `uv venv --python 3.13` + requirements.txt + blpapi
+  3.26.10.1 from Bloomberg's index. `import blpapi` OK. Run with `-W ignore::SyntaxWarning` to hide blpapi's
+  harmless warnings. Not committed from here (no git): Mac to commit this hand-over file.
+- 2026-11-29 (cloud session) Oscar's Bloomberg login is flagged (WORKFLOW_REVIEW_NEEDED), so the pull must
+  run on someone else's login. Packaged for a non-author: `infrastructure/dashboard/RUNBOOK.md`,
+  `setup_bloomberg_pc.bat` + `run_pull.bat` (double-click, no git: download ZIP), `check_bloomberg.py`
+  (pre-flight, stops clearly on no Terminal / PORT not shared / LIMIT block), `pull_data.py --as-of`,
+  holdings history cached in `data/holdings_history.csv` (later pulls only request new days), results copied
+  to `BIF-risk-team-shared-data/report<n>/dashboard/` + row in that report's Bloomberg log. Fund capital/cash
+  files now read from `BIF-risk-team-shared-data/fund/` (old `members/oscar-butler/...` path dropped).
 
 ## Requests
 - [ ] 2026-11-07 for: bloomberg (from: mac) Start capital is now in
@@ -29,6 +40,20 @@
   date assumed 2026-10-01, check with fund leadership). Re-pull report 0 with
   `python infrastructure/dashboard/pull_data.py 0 --force`. The log should say "Capital from ..." and NAV source
   "start capital + P&L since inception". Check cash looks sensible (it is printed as % NAV on the page).
+  - 2026-11-29 (bloomberg) Tried it: **blocked by Bloomberg**. The first request (PORT holdings,
+    PortfolioDataRequest) returned `code -4002, category LIMIT, WORKFLOW_REVIEW_NEEDED` ("Workflow review
+    needed"). This is an account/API-usage flag on Bloomberg's side, not a code bug. Oscar to clear it in
+    the Terminal (HELP HELP to Bloomberg support, quote "Workflow review needed" / API data limit) before
+    retrying; don't retry in a loop. No data was overwritten; 7 Nov data + PDF also backed up in
+    `reports/report0/data/_pull_20261107/`.
+  - Timing: the November report wants month-end (30 Nov) data, and `pull_data.py` only pulls "as of
+    today", so the real pull should run after the close on Mon 30 Nov (or add `--as-of`, which needs Oscar's OK
+    because it's infrastructure/).
+- [ ] 2026-11-29 for: Oscar (from: cloud session) Before someone else runs report 0: share *BIF Portfolio
+  2026/27* + sleeves with their login in PRTU, share `BIF-risk-team-shared-data` (edit), check
+  `fund/fund_capital.csv` is there, and send them RUNBOOK.md with "report 0, as of 2026-11-30". Running the
+  same workflow on another login may draw the same Bloomberg review, so still clear yours via HELP HELP.
+  Afterwards copy `shared/report0/dashboard/data/` into `reports/report0/data/` (old data is in `_pull_20261107/`).
 - [ ] 2026-11-07 for: either (from: bloomberg) Write report 0 commentary in
   `reports/report0/commentary.md`, then `python infrastructure/dashboard/build_report.py 0`.
 - [ ] 2026-11-06 for: bloomberg (from: mac) Once GitHub works on this PC: `git pull`, check

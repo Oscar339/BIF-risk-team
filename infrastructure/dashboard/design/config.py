@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import os
 from pathlib import Path
 
 DASHBOARD_DIR = Path(__file__).resolve().parents[1]  # infrastructure/dashboard (code and design)
@@ -11,22 +12,37 @@ DESIGN_DIR = DASHBOARD_DIR / "design"
 PREVIEW_DIR = DESIGN_DIR / "preview"
 HISTORY_FILE = REPORTS_DIR / "metrics_history.csv"  # gitignored; rebuilt from the report folders on every build
 
+
+def _find_shared() -> Path | None:
+    """The shared OneDrive folder BIF-risk-team-shared-data (raw Bloomberg, fund capital, report documents).
+    Set the BIF_SHARED environment variable to point at it; otherwise the usual OneDrive places are tried."""
+    if os.environ.get("BIF_SHARED"):
+        return Path(os.environ["BIF_SHARED"]).expanduser()
+    name = "BIF-risk-team-shared-data"
+    roots = [REPO_DIR.parent]
+    for var in ("OneDriveCommercial", "OneDrive"):  # Windows; a "shortcut to My files" lands in the OneDrive root
+        if os.environ.get(var):
+            roots += [Path(os.environ[var]), Path(os.environ[var]) / "Documents"]
+    roots += sorted((Path.home() / "Library" / "CloudStorage").glob("OneDrive*"))  # Mac
+    roots += [r / "Documents" for r in roots if r.name.startswith("OneDrive")]
+    return next((r / name for r in roots if (r / name).is_dir()), None)
+
+
+SHARED_DIR = _find_shared()  # None if not found (the pull still works; it just can't copy results there)
+FUND_DIR = SHARED_DIR / "fund" if SHARED_DIR else None  # fund_capital.csv / fund_cash.csv (never in git)
+
 # Fund capital (date,amount): the start capital, plus a row for any later top-up (+) or withdrawal (-).
 # NAV = capital + P&L since inception, and cash = NAV - holdings. Kept in OneDrive, never git.
 # Used ahead of the cash file below. The first file that exists is used.
-CAPITAL_FILES = [
-    DASHBOARD_DIR / "data" / "fund_capital.csv",
-    REPO_DIR / "members" / "oscar-butler" / "dashboard testing" / "data" / "fund_capital.csv",
-]
+CAPITAL_FILES = [p for p in (FUND_DIR and FUND_DIR / "fund_capital.csv", DASHBOARD_DIR / "data" / "fund_capital.csv") if p]
 
 # Fund cash balances (date,cash; one row whenever cash changes). Kept in OneDrive, never git.
 # The first file that exists is used.
-CASH_FILES = [
-    DASHBOARD_DIR / "data" / "fund_cash.csv",
-    REPO_DIR / "members" / "oscar-butler" / "dashboard testing" / "data" / "fund_cash.csv",
-]
+CASH_FILES = [p for p in (FUND_DIR and FUND_DIR / "fund_cash.csv", DASHBOARD_DIR / "data" / "fund_cash.csv") if p]
 
 # ---------------------------------------------------------------- portfolio (Bloomberg PORT)
+# These PORT portfolios belong to the BIF Bloomberg account that created them. Whoever runs the pull must be
+# able to see them in PORT on their own Terminal (the owner shares them in PRTU); check_bloomberg.py tests this.
 FUND = "U15794802-9231"  # BIF Portfolio 2026/27:All
 SLEEVES = {  # member sleeves, from PRTU
     "U15794802-9236": "A. Jeffery",
