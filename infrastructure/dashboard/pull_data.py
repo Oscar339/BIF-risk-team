@@ -2,26 +2,42 @@
 
 Run on a Bloomberg PC with the Terminal open and logged in.
 
+Running it for someone else? Follow RUNBOOK.md (or double-click run_pull.bat on Windows).
+
 Usage (from the repo folder):
-    python infrastructure/dashboard/pull_data.py 0              # report0
+    python infrastructure/dashboard/pull_data.py 0                      # report0, as of today
+    python infrastructure/dashboard/pull_data.py 0 --as-of 2026-11-30   # month-end data, pulled later
     python infrastructure/dashboard/pull_data.py 1 --nav 3000000
-    python infrastructure/dashboard/pull_data.py 1 --force      # re-pull a report that already has data
+    python infrastructure/dashboard/pull_data.py 1 --force              # re-pull a report that already has data
+
+It checks the PC first (same checks as check_bloomberg.py) and stops with a clear message if Bloomberg
+isn't connected, the BIF portfolio isn't visible, or Bloomberg has blocked the login.
 
 Pulls only what the dashboard page uses: current fund and sleeve holdings, daily holdings since
 inception (for drawdown), GBP prices for the holdings, MSCI World and its factor indices, and
 US/UK 10y yields. Writes reportN/data/ (gitignored, contains holdings), creates
 reportN/commentary.md if needed and builds the PDF.
 
-NAV: PORT holds no cash, so NAV = holdings + cash from data/fund_cash.csv (see design/config.py),
-or --nav. With neither, % of NAV figures use gross market value (flagged on the page).
+NAV: PORT holds no cash, so NAV = start capital + P&L from fund/fund_capital.csv in the shared OneDrive
+folder (or holdings + cash from fund/fund_cash.csv, or --nav). With none, % of NAV figures use gross market
+value (flagged on the page).
+
+Daily holdings since inception take one Bloomberg request per day, so they are saved in
+data/holdings_history.csv and reused by later pulls: only new days are requested.
+
+When the shared OneDrive folder is found, the data and PDF are copied to
+BIF-risk-team-shared-data/report<N>/dashboard/ and a row is added to that report's Bloomberg log.
 """
 from __future__ import annotations
 
 import argparse
 import datetime as dt
+import getpass
 import json
 import math
+import shutil
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -86,21 +102,87 @@ def clean(v):
     return v
 
 
-def pull(n: int, nav: float | None = None, force: bool = False) -> Path:
+HOLDINGS_FILE = "holdings_history.csv"
+RECHECK_DAYS = 3  # always re-request the last few cached days, in case PORT was corrected after the event
+
+
+def cached_holdings(as_of: dt.date) -> pd.DataFrame:
+    """Daily fund holdings already pulled by earlier reports (repo copies and shared-folder copies)."""
+    files = list(C.REPORTS_DIR.glob(f"report*/data/{HOLDINGS_FILE}"))
+    if C.SHARED_DIR:
+        files += list(C.SHARED_DIR.glob(f"report*/dashboard/data/{HOLDINGS_FILE}"))
+    frames = [pd.read_csv(f, parse_dates=["date"]) for f in files]
+    frames = [f for f in frames if not f.empty and f["port_id"].eq(C.FUND).any()]
+    if not frames:
+        return pd.DataFrame(columns=["date", "port_id", "security", "position"])
+    h = pd.concat(frames, ignore_index=True)
+    h = h[(h["port_id"] == C.FUND) & (h["date"] <= pd.Timestamp(as_of))]
+    # one copy per date: the most complete file wins
+    return h.drop_duplicates(["date", "port_id", "security"], keep="last")
+
+
+def holdings_since_inception(bbg, as_of: dt.date) -> pd.DataFrame:
+    """Daily holdings from INCEPTION to as_of, requesting only the days not cached."""
+    days = pd.bdate_range(C.INCEPTION, as_of)
+    cache = cached_holdings(as_of)
+    have = sorted(set(cache["date"]))
+    keep = set(have[:-RECHECK_DAYS]) if len(have) > RECHECK_DAYS else set()
+    todo = [d for d in days if d not in keep]
+    print(f"Pulling daily holdings since {C.INCEPTION} (for drawdown): {len(todo)} days to request, "
+          f"{len(keep)} reused from earlier pulls...")
+    new, _ = bbg.holdings_history([C.FUND], C.INCEPTION, as_of, dates=todo) if todo else (cache.iloc[:0], None)
+    old = cache[cache["date"].isin(keep)]
+    return pd.concat([old, new], ignore_index=True).sort_values(["date", "security"]).reset_index(drop=True)
+
+
+def share_results(n: int, data: Path, as_of: dt.date, requests: int) -> Path | None:
+    """Copy data + PDF to the shared OneDrive folder and add a row to its Bloomberg log."""
+    if not C.SHARED_DIR:
+        print("Shared OneDrive folder not found: send the data folder above to the report owner yourself.")
+        return None
+    dest = C.SHARED_DIR / f"report{n}" / "dashboard"
+    if (dest / "data").exists():
+        old = dest / f"data_replaced_{dt.datetime.now():%Y%m%d_%H%M}"
+        (dest / "data").rename(old)
+        print(f"Earlier shared data kept in {old}")
+    shutil.copytree(data, dest / "data")
+    for f in P.report_dir(n).glob(f"risk_dashboard_report{n}.*"):
+        shutil.copy2(f, dest / f.name)
+    print(f"Shared:     {dest}")
+    log = C.SHARED_DIR / f"report{n}" / "bloomberg" / "Bloomberg log.xlsx"
+    if log.exists():
+        try:
+            import openpyxl
+
+            wb = openpyxl.load_workbook(log)
+            wb.active.append([f"report{n}/dashboard/data/", getpass.getuser(), str(dt.date.today()),
+                              f"Risk dashboard pull as of {as_of} ({requests} API requests)",
+                              "PORT holdings (PORTFOLIO_DATA, PORTFOLIO_MPOSITION), PX_LAST history", "Risk dashboard R1"])
+            wb.save(log)
+            print(f"Logged in:  {log}")
+        except Exception as e:  # noqa: BLE001  (usually: the log is open in Excel)
+            print(f"Couldn't add a row to {log.name} ({e}). Add one by hand: who, today's date, 'risk dashboard pull'.")
+    return dest
+
+
+def pull(n: int, nav: float | None = None, force: bool = False, as_of: dt.date | None = None) -> Path:
     from design.bloomberg import Bloomberg  # only needed here, so build_report.py works without blpapi
 
     data = P.report_dir(n) / "data"
     if (data / "summary.json").exists() and not force:
         raise SystemExit(f"{data} already has data. Use the next report number, or --force to re-pull this one.")
-    today = dt.date.today()
+    today = as_of or dt.date.today()  # the "as of" date of the report; prices and holdings stop here
+    if today > dt.date.today():
+        raise SystemExit(f"--as-of {today} is in the future.")
     start = today - dt.timedelta(days=round(365.25 * C.HISTORY_YEARS))
+    t0 = time.time()
     ccy = C.BASE_CCY
 
     with Bloomberg() as bbg:
         print("Pulling current holdings...")
-        current = bbg.portfolio([C.FUND, *C.SLEEVES], "PORTFOLIO_DATA")
-        print(f"Pulling daily holdings since {C.INCEPTION} (for drawdown)...")
-        hist, _ = bbg.holdings_history([C.FUND], C.INCEPTION, today)
+        current = bbg.portfolio([C.FUND, *C.SLEEVES], "PORTFOLIO_DATA",
+                                as_of=today if today < dt.date.today() else None)
+        hist = holdings_since_inception(bbg, today)
         universe = sorted(set(current.loc[current["port_id"] == C.FUND, "security"]) | set(hist["security"]))
         if not universe:
             raise SystemExit(f"No holdings found for {C.FUND}. Bloomberg warnings: {bbg.warnings}")
@@ -111,6 +193,7 @@ def pull(n: int, nav: float | None = None, force: bool = False) -> Path:
         y = bbg.history(list(C.YIELDS), ["PX_LAST"], start, today)
         yields = y.pivot(index="date", columns="security", values="PX_LAST").rename(columns=C.YIELDS).sort_index()
         warnings = bbg.warnings
+        requests = bbg.requests
 
     # Current fund positions (signed market value in base currency) and NAV
     fund = current[current["port_id"] == C.FUND].groupby("security")[["position", "market_value"]].sum()
@@ -155,6 +238,10 @@ def pull(n: int, nav: float | None = None, force: bool = False) -> Path:
                              risk_share_pct=split["security"].map(share) * split["share"])
 
     data.mkdir(parents=True, exist_ok=True)
+    hist.to_csv(data / HOLDINGS_FILE, index=False)  # reused by the next pull, so it only asks for new days
+    (data / "pull_log.txt").write_text(
+        f"as_of: {today}\npulled_on: {dt.datetime.now():%Y-%m-%d %H:%M}\npulled_by: {getpass.getuser()}\n"
+        f"bloomberg_requests: {requests}\nminutes: {(time.time() - t0) / 60:.1f}\n", encoding="utf-8")
     (data / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     positions[["security", "team", "mv", "risk_share_pct"]].to_csv(data / "positions.csv", index=False)
     R.var_contributions(pos_pnl).to_csv(data / "var_contribution.csv", index=False)
@@ -167,8 +254,9 @@ def pull(n: int, nav: float | None = None, force: bool = False) -> Path:
           f"Ex-ante vol {summary['ex_ante_vol_pct']:.1f}% | VaR99 {summary['var_99_pct_nav']:.2f}%")
     if warnings:
         print(f"{len(warnings)} warnings -> {data / 'warnings.txt'}")
+    print(f"Bloomberg requests: {requests} in {(time.time() - t0) / 60:.1f} min")
     print(f"Data: {data}")
-    return data
+    return data, requests
 
 
 if __name__ == "__main__":
@@ -176,9 +264,29 @@ if __name__ == "__main__":
     ap.add_argument("report", type=int, help="Report number, e.g. 0 for report0 (use the next unused number)")
     ap.add_argument("--nav", type=float, help="Fund NAV in GBP including cash (overrides fund_cash.csv)")
     ap.add_argument("--force", action="store_true", help="Overwrite this report's existing data")
+    ap.add_argument("--as-of", type=dt.date.fromisoformat, metavar="YYYY-MM-DD",
+                    help="Pull as of this past date (e.g. month-end) instead of today")
+    ap.add_argument("--no-share", action="store_true", help="Don't copy results to the shared OneDrive folder")
     a = ap.parse_args()
-    pull(a.report, a.nav, a.force)
+
+    from check_bloomberg import run_checks  # noqa: E402
+    from design.bloomberg import BloombergBlocked  # noqa: E402
+
+    if a.as_of and a.as_of > dt.date.today():
+        raise SystemExit(f"--as-of {a.as_of} is in the future.")
+    if (P.report_dir(a.report) / "data" / "summary.json").exists() and not a.force:
+        raise SystemExit(f"report{a.report} already has data. Use the next report number, or --force to re-pull it.")
+    if not run_checks():
+        raise SystemExit("\nStopped before pulling: fix the [FAIL] line above (see RUNBOOK.md, 'If something goes wrong').")
+    print()
+    try:
+        data, requests = pull(a.report, a.nav, a.force, a.as_of)
+    except BloombergBlocked as e:
+        raise SystemExit(f"\n{e}") from None
     P.ensure_commentary(a.report)
     from build_report import build  # noqa: E402
 
     build(a.report)
+    if not a.no_share:
+        share_results(a.report, data, a.as_of or dt.date.today(), requests)
+    print("\nDone. See RUNBOOK.md step 5 for what to send back.")
