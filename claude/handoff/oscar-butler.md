@@ -34,7 +34,16 @@
   to `BIF-risk-team-shared-data/report<n>/dashboard/` + row in that report's Bloomberg log. Fund capital/cash
   files now read from `BIF-risk-team-shared-data/fund/` (old `members/oscar-butler/...` path dropped).
 
+- 2026-11-30 (cloud session) Bloomberg Help Desk (H#1345039245): WORKFLOW_REVIEW_NEEDED is a "download anomaly"
+  flag (bulk data, many function calls, change in universe, systematic/automated pulls). On this Open License
+  terminal it now resets automatically on the 1st of each month. Bea's login was blocked too. Pull now keeps its
+  footprint small: weekly holdings snapshots (`HOLDINGS_EVERY`), and prices/yields cached in `data/` and reused
+  (overlap-checked); seed cache in `BIF-risk-team-shared-data/bloomberg-cache/` from the 6 Nov v2 pull.
+
 ## Requests
+- [ ] 2026-11-30 for: bloomberg (from: cloud session) On or after Tue 1 Dec (after the reset), run report 0
+  ONCE: `run_pull.bat`, report `0`, as-of `2026-11-30` (or `pull_data.py 0 --force --as-of 2026-11-30` in this
+  repo copy). Expect ~15-25 requests. If blocked again, stop and reply to H#1345039245; don't retry.
 - [ ] 2026-11-07 for: bloomberg (from: mac) Start capital is now in
   `members/oscar-butler/dashboard testing/data/fund_capital.csv` (filled 2026-11-07, OneDrive only; start
   date assumed 2026-10-01, check with fund leadership). Re-pull report 0 with

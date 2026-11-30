@@ -71,6 +71,10 @@ SLEEVE_TEAMS = {
 REPORT_TEAMS = ["Financials", "Healthcare", "Industrials", "Consumer", "Materials",
                 "Energy & Utilities", "Special Situations", "TMT"]  # always shown, in this order
 INCEPTION = dt.date(2026, 10, 1)  # first date to look for holdings (drawdown starts here)
+# How often to snapshot holdings for drawdown: one PORT request per snapshot, held until the next one.
+# "W-FRI" = weekly (Fridays, plus inception and the as-of date); "B" = every business day (exact, but ~5x the
+# requests). Bloomberg flags bulk/systematic downloads (Help Desk H#1345039245), so keep this weekly.
+HOLDINGS_EVERY = "W-FRI"
 
 # ---------------------------------------------------------------- market data
 BASE_CCY = "GBP"
