@@ -22,8 +22,9 @@ NAV: PORT holds no cash, so NAV = start capital + P&L from fund/fund_capital.csv
 folder (or holdings + cash from fund/fund_cash.csv, or --nav). With none, % of NAV figures use gross market
 value (flagged on the page).
 
-Daily holdings since inception take one Bloomberg request per day, so they are saved in
-data/holdings_history.csv and reused by later pulls: only new days are requested.
+Bloomberg flags bulk or repeated downloads (Help Desk H#1345039245), so the pull keeps its footprint small:
+holdings snapshots (weekly by default, one request each) and 5-year price/yield history are saved in data/
+(holdings_history.csv, prices.csv, yields.csv) and reused, so later pulls request only what's new.
 
 When the shared OneDrive folder is found, the data and PDF are copied to
 BIF-risk-team-shared-data/report<N>/dashboard/ and a row is added to that report's Bloomberg log.
@@ -103,7 +104,7 @@ def clean(v):
 
 
 HOLDINGS_FILE = "holdings_history.csv"
-RECHECK_DAYS = 3  # always re-request the last few cached days, in case PORT was corrected after the event
+RECHECK_DAYS = 1  # always re-request the last cached snapshot, in case PORT was corrected after the event
 
 
 def cached_holdings(as_of: dt.date) -> pd.DataFrame:
@@ -122,17 +123,75 @@ def cached_holdings(as_of: dt.date) -> pd.DataFrame:
 
 
 def holdings_since_inception(bbg, as_of: dt.date) -> pd.DataFrame:
-    """Daily holdings from INCEPTION to as_of, requesting only the days not cached."""
-    days = pd.bdate_range(C.INCEPTION, as_of)
+    """Holdings snapshots from INCEPTION to as_of (see C.HOLDINGS_EVERY), requesting only the dates not cached."""
+    days = pd.DatetimeIndex(sorted(set(pd.date_range(C.INCEPTION, as_of, freq=C.HOLDINGS_EVERY))
+                                   | {pd.Timestamp(C.INCEPTION), pd.Timestamp(as_of)}))
+    days = days[days.dayofweek < 5]
     cache = cached_holdings(as_of)
     have = sorted(set(cache["date"]))
     keep = set(have[:-RECHECK_DAYS]) if len(have) > RECHECK_DAYS else set()
     todo = [d for d in days if d not in keep]
-    print(f"Pulling daily holdings since {C.INCEPTION} (for drawdown): {len(todo)} days to request, "
+    print(f"Pulling holdings snapshots since {C.INCEPTION} (for drawdown): {len(todo)} dates to request, "
           f"{len(keep)} reused from earlier pulls...")
     new, _ = bbg.holdings_history([C.FUND], C.INCEPTION, as_of, dates=todo) if todo else (cache.iloc[:0], None)
     old = cache[cache["date"].isin(keep)]
     return pd.concat([old, new], ignore_index=True).sort_values(["date", "security"]).reset_index(drop=True)
+
+
+PRICES_FILE, YIELDS_FILE = "prices.csv", "yields.csv"
+OVERLAP_DAYS = 10  # re-request this many days before the cached end, and check they still match
+MATCH_TOL = 0.005  # a cached price differing by more than 0.5% (split, restatement) -> re-request full history
+
+
+def cached_series(name: str) -> pd.DataFrame:
+    """Wide date x security history saved by earlier pulls (newest file wins where they overlap).
+    Also reads BIF-risk-team-shared-data/bloomberg-cache/<name>, for seeding the cache from an older pull."""
+    files = list(C.REPORTS_DIR.glob(f"report*/data/{name}"))
+    if C.SHARED_DIR:
+        files += list(C.SHARED_DIR.glob(f"report*/dashboard/data/{name}"))
+        files += list(C.SHARED_DIR.glob(f"bloomberg-cache/{name}"))
+    out = pd.DataFrame()
+    for f in sorted(files, key=lambda f: f.stat().st_mtime, reverse=True):
+        df = pd.read_csv(f, index_col=0, parse_dates=True)
+        out = df if out.empty else out.combine_first(df)
+    return out.sort_index()
+
+
+def history_with_cache(bbg, secs: list[str], start: dt.date, end: dt.date, cache: pd.DataFrame, label: str,
+                       currency: str | None = None) -> pd.DataFrame:
+    """PX_LAST history for secs as a wide frame, requesting only what the cache doesn't already cover.
+    Securities with cache back to `start` get only the last few weeks; the rest get full history."""
+    start_ts = pd.Timestamp(start)
+    inc_from, full = {}, []
+    for s in secs:
+        col = cache[s].dropna() if s in cache else pd.Series(dtype=float)
+        if len(col) and col.index[0] <= start_ts + pd.Timedelta(days=7) and col.index[-1] >= start_ts:
+            inc_from[s] = col.index[-1] - pd.Timedelta(days=OVERLAP_DAYS)
+        else:
+            full.append(s)
+    frames = []
+    if inc_from:
+        since = min(inc_from.values()).date()
+        print(f"Pulling {label}: {len(inc_from)} from {since} (rest cached), {len(full)} with full history...")
+        new = bbg.history(list(inc_from), ["PX_LAST"], since, end, currency=currency)
+        new = new.pivot(index="date", columns="security", values="PX_LAST")
+        for s in list(inc_from):
+            both = pd.concat([cache[s], new.get(s)], axis=1, keys=["old", "new"]).dropna()
+            if new.get(s) is None or both.empty or ((both["new"] / both["old"] - 1).abs() > MATCH_TOL).any():
+                full.append(s)  # cache no longer matches Bloomberg (or no overlap): take full history
+                del inc_from[s]
+        if inc_from:
+            old = cache[list(inc_from)]
+            frames.append(new[list(inc_from)].combine_first(old.loc[old.index >= start_ts]))
+    else:
+        print(f"Pulling {label}: {len(full)} with full history...")
+    if full:
+        if inc_from:
+            print(f"  ...{len(full)} need full history: {', '.join(full)}")
+        px = bbg.history(full, ["PX_LAST"], start, end, currency=currency)
+        frames.append(px.pivot(index="date", columns="security", values="PX_LAST"))
+    out = pd.concat(frames, axis=1).sort_index() if frames else pd.DataFrame()
+    return out.loc[(out.index >= start_ts) & (out.index <= pd.Timestamp(end))]
 
 
 def share_results(n: int, data: Path, as_of: dt.date, requests: int) -> Path | None:
@@ -186,12 +245,12 @@ def pull(n: int, nav: float | None = None, force: bool = False, as_of: dt.date |
         universe = sorted(set(current.loc[current["port_id"] == C.FUND, "security"]) | set(hist["security"]))
         if not universe:
             raise SystemExit(f"No holdings found for {C.FUND}. Bloomberg warnings: {bbg.warnings}")
-        print(f"Pulling {C.HISTORY_YEARS}y {ccy} prices for {len(universe)} securities, MSCI World and factors...")
-        px = bbg.history(universe + [C.BENCHMARK, C.BENCHMARK_TR, *C.FACTORS.values()], ["PX_LAST"], start, today, currency=ccy)
-        prices = px.pivot(index="date", columns="security", values="PX_LAST").sort_index()
-        print("Pulling US/UK 10y yields...")
-        y = bbg.history(list(C.YIELDS), ["PX_LAST"], start, today)
-        yields = y.pivot(index="date", columns="security", values="PX_LAST").rename(columns=C.YIELDS).sort_index()
+        secs = universe + [C.BENCHMARK, C.BENCHMARK_TR, *C.FACTORS.values()]
+        prices = history_with_cache(bbg, secs, start, today, cached_series(PRICES_FILE),
+                                    f"{C.HISTORY_YEARS}y {ccy} prices ({len(universe)} holdings + MSCI World and factors)", ccy)
+        y_cache = cached_series(YIELDS_FILE).rename(columns={v: k for k, v in C.YIELDS.items()})
+        yields = history_with_cache(bbg, list(C.YIELDS), start, today, y_cache, "US/UK 10y yields")
+        yields = yields.rename(columns=C.YIELDS)
         warnings = bbg.warnings
         requests = bbg.requests
 
@@ -238,7 +297,9 @@ def pull(n: int, nav: float | None = None, force: bool = False, as_of: dt.date |
                              risk_share_pct=split["security"].map(share) * split["share"])
 
     data.mkdir(parents=True, exist_ok=True)
-    hist.to_csv(data / HOLDINGS_FILE, index=False)  # reused by the next pull, so it only asks for new days
+    hist.to_csv(data / HOLDINGS_FILE, index=False)  # reused by the next pull, so it only asks for new dates
+    prices.to_csv(data / PRICES_FILE)  # likewise: next month only the new weeks are requested
+    yields.to_csv(data / YIELDS_FILE)
     (data / "pull_log.txt").write_text(
         f"as_of: {today}\npulled_on: {dt.datetime.now():%Y-%m-%d %H:%M}\npulled_by: {getpass.getuser()}\n"
         f"bloomberg_requests: {requests}\nminutes: {(time.time() - t0) / 60:.1f}\n", encoding="utf-8")

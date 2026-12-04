@@ -4,10 +4,16 @@ This pulls the BIF portfolio and market data from Bloomberg and builds the risk 
 It takes about 15 minutes the first time (mostly setup) and about 5 minutes after that. You don't
 need to know Python or git.
 
-**What it uses on your Bloomberg login:** about 90 API requests on the first pull of a report
-(one per business day of holdings since 1 Oct, plus a few for prices), and about 10 on later
-pulls, because holdings already pulled are reused. Run it **once** per report unless you are asked
-to re-run it. Never run it in a loop or "just to try again" after a Bloomberg error.
+**Keep it small and run it once.** Bloomberg flags "download anomalies" (bulk downloads, many
+function calls, automated or repeated pulls) and then blocks the API with `WORKFLOW_REVIEW_NEEDED`
+until the 1st of the next month (Help Desk reference H#1345039245). So:
+
+- Run the pull **once** per report, by hand, unless you are asked to re-run it. Never in a loop, never
+  "just to try again" after an error, and never on another login to get round a block.
+- The pull reuses everything earlier pulls saved (holdings snapshots, 5 years of prices and yields), so a
+  normal monthly pull is about 15 small requests. A pull with nothing cached is still under 25, but it
+  downloads 5 years of daily prices, so seed the cache when you can (see "For the report owner").
+- If you get blocked, stop and tell the report owner. It clears on the 1st of the month.
 
 ## Before you start (the report owner does this once)
 
@@ -88,7 +94,7 @@ data is Bloomberg-licensed and contains the fund's holdings. OneDrive only.
 
 | What you see | What to do |
 |---|---|
-| `[FAIL] ... blocked API requests ... WORKFLOW_REVIEW_NEEDED` or `category LIMIT` | **Stop.** Bloomberg has flagged API use on your login. Don't run it again. Tell the report owner; the login's owner contacts Bloomberg with `HELP HELP` in the Terminal, quoting "Workflow review needed". |
+| `[FAIL] ... blocked API requests ... WORKFLOW_REVIEW_NEEDED` or `category LIMIT` | **Stop.** Bloomberg has flagged a download anomaly on this login. Don't run it again or on another login. It resets on the 1st of the month (Help Desk H#1345039245). Tell the report owner. |
 | `[FAIL] Could not connect to Bloomberg on this PC` | Open the Terminal on this same PC and log in, then run again. |
 | `[FAIL] Can't see the BIF portfolio ... in PORT` | Your login hasn't been given the portfolio. Ask the report owner to share it in PRTU. |
 | `[FAIL] blpapi not installed` / `Missing packages` / `Python environment not found` | Run `setup_bloomberg_pc.bat` (step 2). |
@@ -104,7 +110,18 @@ data is Bloomberg-licensed and contains the fund's holdings. OneDrive only.
 Copy `BIF-risk-team-shared-data\report<N>\dashboard\data\` into your repo copy as
 `reports/report<N>/data/`, then carry on as usual with `build_report.py <N>` (see
 [README.md](README.md)). The data folder includes `pull_log.txt` (as-of date, who pulled, request
-count) and `holdings_history.csv`, which the next pull reuses so it only asks for new days.
+count) plus `holdings_history.csv`, `prices.csv` and `yields.csv`, which the next pull reuses so it
+only asks for what's new.
+
+**Seeding the cache.** Any `prices.csv` (date × Bloomberg ticker, GBP) or `yields.csv` (date ×
+`us_10y`/`uk_10y`) put in `BIF-risk-team-shared-data/bloomberg-cache/` is used as a starting cache.
+Cached prices are checked against the last 10 days Bloomberg returns: any ticker that differs by more
+than 0.5% (a split, a restatement, the wrong currency) is re-pulled in full, so a bad seed costs requests,
+not accuracy.
+
+**Holdings snapshots** for drawdown are weekly (Fridays, plus inception and the as-of date), one request
+each; P&L between snapshots uses the last snapshot. `HOLDINGS_EVERY = "B"` in `design/config.py` makes
+it daily (exact, about five times the requests).
 
 Notes:
 - `--as-of` with a past date asks PORT for holdings on that date (`REFERENCE_DATE`). Pulling on the

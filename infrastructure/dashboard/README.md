@@ -43,8 +43,10 @@ and copies data + PDF to `BIF-risk-team-shared-data/report1/dashboard/` (plus a 
 `Bloomberg log.xlsx`). The PDF already has every number and chart. Only the commentary box is a grey
 placeholder.
 
-Daily holdings since inception cost one Bloomberg request per day, so they are saved as
-`data/holdings_history.csv` and the next pull only requests new days.
+Bloomberg blocks the API (`WORKFLOW_REVIEW_NEEDED`, resets on the 1st of the month) when it sees bulk
+or repeated downloads, so the pull keeps its footprint small: holdings snapshots are weekly, and
+holdings, prices and yields are saved in `data/` and reused, so a monthly pull only requests what's new
+(about 15 requests). Run it once per report. See RUNBOOK.md for seeding the cache.
 
 **NAV.** BIF is a simulated fund, so PORT holds no cash. Put the fund's start capital in
 `BIF-risk-team-shared-data/fund/fund_capital.csv` (OneDrive only, never git):
@@ -208,6 +210,7 @@ uses the current design, so old PDFs change if you rebuild them.
 - VaR/ES: historical simulation running today's holdings through 5 years of daily GBP
   prices. Dividends are ignored.
 - Ex-ante vol and risk share: 252-day covariance. Beta, factors and rates: 104-week regressions.
-- Drawdown: daily P&L rebuilt from end-of-day PORT holdings since `INCEPTION`.
+- Drawdown: daily P&L rebuilt from PORT holdings snapshots since `INCEPTION` (weekly by default,
+  `HOLDINGS_EVERY`), each held until the next snapshot.
 - A position held by several sleeves is split across their teams in proportion to the
   position. Anything not in a sleeve shows as "Unallocated".
