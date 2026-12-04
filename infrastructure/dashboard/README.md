@@ -201,6 +201,10 @@ uses the current design, so old PDFs change if you rebuild them.
   changing them and rebuilding updates old reports too. Not checked automatically: market cap, the
   30% subsector/theme cap and the Sharpe target.
 - `SLEEVES` / `SLEEVE_TEAMS`: add new sleeves when they appear in PORT (Financials is still missing).
+  `python infrastructure/dashboard/find_sleeves.py --report N --as-of YYYY-MM-DD` lists which sleeve IDs exist
+  and which hold the report's "Unallocated" positions, in one Bloomberg request.
+- `fund/team_overrides.csv` in the shared OneDrive folder (`security,team`, never git): the team for positions
+  PORT holds outside any sleeve. Applied at build time, so no re-pull is needed.
 - `INCEPTION`: start of the fund year (drawdown is measured from here).
 
 ## Method notes

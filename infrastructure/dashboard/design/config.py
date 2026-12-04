@@ -40,6 +40,12 @@ CAPITAL_FILES = [p for p in (FUND_DIR and FUND_DIR / "fund_capital.csv", DASHBOA
 # The first file that exists is used.
 CASH_FILES = [p for p in (FUND_DIR and FUND_DIR / "fund_cash.csv", DASHBOARD_DIR / "data" / "fund_cash.csv") if p]
 
+# Team for positions PORT holds outside any sleeve (security,team; e.g. a team whose sleeve doesn't exist yet).
+# Applied when the PDF is built, to rows that would otherwise show as "Unallocated". Names holdings, so it is
+# kept in OneDrive (shared folder fund/), never git. The first file that exists is used.
+TEAM_OVERRIDE_FILES = [p for p in (FUND_DIR and FUND_DIR / "team_overrides.csv",
+                                   DASHBOARD_DIR / "data" / "team_overrides.csv") if p]
+
 # ---------------------------------------------------------------- portfolio (Bloomberg PORT)
 # These PORT portfolios belong to the BIF Bloomberg account that created them. Whoever runs the pull must be
 # able to see them in PORT on their own Terminal (the owner shares them in PRTU); check_bloomberg.py tests this.
