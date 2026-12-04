@@ -72,6 +72,20 @@ def read_summary(p: Path) -> dict:
     return json.loads((p / "data" / "summary.json").read_text(encoding="utf-8").replace("NaN", "null"))
 
 
+def apply_team_overrides(pos: pd.DataFrame) -> pd.DataFrame:
+    """Give positions held outside any sleeve ("Unallocated") the team set in team_overrides.csv, if any."""
+    f = next((p for p in C.TEAM_OVERRIDE_FILES if p.exists()), None)
+    if f is None or pos.empty:
+        return pos
+    o = pd.read_csv(f).dropna()
+    teams = dict(zip(o["security"].str.strip(), o["team"].str.strip()))
+    pos = pos.copy()
+    hit = pos["team"].isin(["Unallocated", "Unassigned"]) & pos["security"].isin(teams)
+    pos.loc[hit, "team"] = pos.loc[hit, "security"].map(teams)
+    # the same security can now appear twice under one team: merge those rows
+    return pos.groupby(["security", "team"], as_index=False, sort=False)[["mv", "risk_share_pct"]].sum()
+
+
 def load_report(n: int) -> dict:
     rdir = report_dir(n)
     dd = rdir / "data"
@@ -82,8 +96,8 @@ def load_report(n: int) -> dict:
         f = dd / f"{name}.csv"
         return pd.read_csv(f) if f.exists() else pd.DataFrame()
 
-    d = {"n": n, "summary": read_summary(rdir), "positions": rd("positions"), "var_contrib": rd("var_contribution"),
-         "var": rd("var_hist_pnl")}
+    d = {"n": n, "summary": read_summary(rdir), "positions": apply_team_overrides(rd("positions")),
+         "var_contrib": rd("var_contribution"), "var": rd("var_hist_pnl")}
     d["limits"] = risk.check_limits(d["summary"], d["positions"])  # from current config, so policy changes apply on rebuild
     earlier = [(m, p) for m, p in reports_with_data() if m < n]
     if earlier:
