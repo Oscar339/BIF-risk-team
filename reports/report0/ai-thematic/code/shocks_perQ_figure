@@ -1,0 +1,59 @@
+import argparse
+import csv
+from pathlib import Path
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
+
+parser = argparse.ArgumentParser(description='Plot quarterly AI-led and broad shock episodes.')
+parser.add_argument('csv_path', nargs='?', type=Path, default=Path('counts_quarterly.csv'))
+parser.add_argument('--output', type=Path, default=Path('Figure_5_1_Quarterly_Shock_Episodes.png'))
+args = parser.parse_args()
+
+quarters = [(year, q) for year in range(2020, 2027) for q in range(1, 5)]
+counts = {f'{year}Q{q}': (0, 0, 0, 0) for year, q in quarters}
+with args.csv_path.open(newline='') as file:
+    for threshold, quarter, *values in list(csv.reader(file))[3:]:
+        if threshold == '2.5':
+            counts[quarter] = tuple(map(int, values))
+
+down_ai, down_broad, up_ai, up_broad = np.array(list(counts.values())).T
+assert tuple(map(sum, (down_ai, down_broad, up_ai, up_broad))) == (15, 10, 12, 9)
+up_color, down_color = '#22916A', '#2563A6'
+ink = '#18283D'
+x = np.arange(len(quarters))
+fig, axes = plt.subplots(2, 1, figsize=(15, 8), sharex=True, sharey=True)
+fig.subplots_adjust(left=.083, right=.976, top=.81, bottom=.18, hspace=.34)
+fig.text(.083,.935,'Figure 5.1  |  Quarterly shock episodes',fontsize=24,fontweight='bold',color=ink)
+fig.text(.083,.886,'AI supply-chain basket at the 2.5σ threshold',fontsize=13,color=ink)
+handles = [Patch(color=up_color,label='Up'), Patch(color=down_color,label='Down')]
+fig.legend(handles=handles,loc='upper right',bbox_to_anchor=(.983,.915),ncol=2,frameon=False,fontsize=12,labelcolor=ink)
+for ax, name, up, down in [
+    (axes[0], 'AI-led shocks', up_ai, down_ai),
+    (axes[1], 'Broad shocks', up_broad, down_broad),
+]:
+    ax.set_title(name, loc='left', fontsize=15, fontweight='bold', color=ink, pad=9)
+    for index, year in enumerate(range(2020, 2027)):
+        start = 4*index - .5
+        if index % 2 == 0:
+            ax.axvspan(start,start+4,color='#F4F7FA',zorder=0)
+        if index:
+            ax.axvline(start,color='#D8E1E9',lw=.8,zorder=1)
+    ax.bar(x-.19,up,width=.36,color=up_color,zorder=3)
+    ax.bar(x+.19,down,width=.36,color=down_color,zorder=3)
+    ax.set_ylim(0,3.45)
+    ax.set_yticks(range(4))
+    ax.set_xlim(-.5,27.5)
+    ax.set_xticks(x,[f'Q{q}' for _,q in quarters])
+    ax.tick_params(axis='both',length=0,pad=7,labelcolor=ink)
+    ax.grid(axis='y',color='#D8E1E9',lw=.8)
+    for spine in ax.spines.values():
+        spine.set_color('#D8E1E9')
+fig.supylabel('Shock episodes',x=.028,fontsize=12,color=ink)
+for index, year in enumerate(range(2020,2027)):
+    ax = axes[-1]
+    transform = ax.get_xaxis_transform()
+    ax.plot([4*index-.36,4*index+3.36],[-.165,-.165],transform=transform,color='#D8E1E9',lw=.8,clip_on=False)
+    ax.text(4*index+1.5,-.195,str(year),transform=transform,ha='center',va='top',fontsize=12,fontweight='bold',color=ink)
+fig.text(.083,.047,'Episodes are counted in the quarter they began. Q4 2026 includes data through 30 November.',fontsize=10.5,color=ink)
+fig.savefig(args.output,dpi=220,facecolor='white')
