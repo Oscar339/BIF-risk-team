@@ -182,7 +182,7 @@ def limit_values(summary: dict, positions: pd.DataFrame) -> dict[str, tuple]:
     out["short_pct_nav"] = (abs(float(100 * positions["mv"].clip(upper=0).sum() / nav)), None)
     cash = summary.get("cash")
     out["cash_pct_nav"] = (None if cash is None else 100 * cash / nav, None)
-    teams = [t for t in C.REPORT_TEAMS if t in set(C.SLEEVE_TEAMS.values())]
+    teams = [t for t in C.REPORT_TEAMS if t in set(C.SLEEVE_TEAMS.values()) | set(positions["team"])]
     p = positions[positions["team"].isin(teams) & (positions["mv"].abs() > 0)]
     sizes = 100 * p["mv"].abs() / (nav * C.TEAM_NAV_SHARE)
     lo, hi = C.LIMITS.get("team_position_pct_team_nav", (None, None))
