@@ -21,23 +21,69 @@ ORCL,Oracle,Hyperscalers,hyperscaler,
 000660.KS,SK Hynix,Memory,supplier,weekly analysis only (time-zone mismatch)
 005930.KS,Samsung Electronics,Memory,supplier,weekly analysis only (time-zone mismatch)
 SU.PA,Schneider Electric,Power and cooling,supplier,weekly analysis only (time-zone mismatch)
-JNJ,Johnson & Johnson,,control,secondary check; main benchmark is S&P 500 ex-AI
-PG,Procter & Gamble,,control,secondary check; main benchmark is S&P 500 ex-AI
-KO,Coca-Cola,,control,secondary check; main benchmark is S&P 500 ex-AI
-PEP,PepsiCo,,control,secondary check; main benchmark is S&P 500 ex-AI
-WMT,Walmart,,control,secondary check; main benchmark is S&P 500 ex-AI
-COST,Costco,,control,secondary check; main benchmark is S&P 500 ex-AI
-JPM,JPMorgan,,control,secondary check; main benchmark is S&P 500 ex-AI
-BAC,Bank of America,,control,secondary check; main benchmark is S&P 500 ex-AI
-XOM,Exxon Mobil,,control,secondary check; main benchmark is S&P 500 ex-AI
-CVX,Chevron,,control,secondary check; main benchmark is S&P 500 ex-AI
-UNH,UnitedHealth,,control,secondary check; main benchmark is S&P 500 ex-AI
-LLY,Eli Lilly,,control,secondary check; main benchmark is S&P 500 ex-AI
-MRK,Merck,,control,secondary check; main benchmark is S&P 500 ex-AI
-HD,Home Depot,,control,secondary check; main benchmark is S&P 500 ex-AI
-MCD,McDonald's,,control,secondary check; main benchmark is S&P 500 ex-AI
-CAT,Caterpillar,,control,secondary check; main benchmark is S&P 500 ex-AI
-UNP,Union Pacific,,control,secondary check; main benchmark is S&P 500 ex-AI
-NEE,NextEra Energy,,control,secondary check; main benchmark is S&P 500 ex-AI
-LIN,Linde,,control,secondary check; main benchmark is S&P 500 ex-AI
-V,Visa,,control,secondary check; main benchmark is S&P 500 ex-AI
+AAPL,Apple,Information technology,control,
+CRM,Salesforce,Information technology,control,
+ADBE,Adobe,Information technology,control,
+CSCO,Cisco,Information technology,control,
+IBM,IBM,Information technology,control,
+ACN,Accenture,Information technology,control,
+NFLX,Netflix,Communication services,control,
+DIS,Disney,Communication services,control,
+TMUS,T-Mobile US,Communication services,control,
+VZ,Verizon,Communication services,control,
+T,AT&T,Communication services,control,
+CMCSA,Comcast,Communication services,control,
+HD,Home Depot,Consumer discretionary,control,
+MCD,McDonald's,Consumer discretionary,control,
+NKE,Nike,Consumer discretionary,control,
+LOW,Lowe's,Consumer discretionary,control,
+SBUX,Starbucks,Consumer discretionary,control,
+TJX,TJX,Consumer discretionary,control,
+PG,Procter & Gamble,Consumer staples,control,
+KO,Coca-Cola,Consumer staples,control,
+PEP,PepsiCo,Consumer staples,control,
+WMT,Walmart,Consumer staples,control,
+COST,Costco,Consumer staples,control,
+PM,Philip Morris,Consumer staples,control,
+JNJ,Johnson & Johnson,Health care,control,
+UNH,UnitedHealth,Health care,control,
+LLY,Eli Lilly,Health care,control,
+MRK,Merck,Health care,control,
+ABBV,AbbVie,Health care,control,
+TMO,Thermo Fisher,Health care,control,
+JPM,JPMorgan,Financials,control,
+BAC,Bank of America,Financials,control,
+V,Visa,Financials,control,
+MA,Mastercard,Financials,control,
+GS,Goldman Sachs,Financials,control,
+WFC,Wells Fargo,Financials,control,
+XOM,Exxon Mobil,Energy,control,
+CVX,Chevron,Energy,control,
+COP,ConocoPhillips,Energy,control,
+SLB,SLB,Energy,control,
+EOG,EOG,Energy,control,
+MPC,Marathon Petroleum,Energy,control,
+CAT,Caterpillar,Industrials,control,
+UNP,Union Pacific,Industrials,control,
+HON,Honeywell,Industrials,control,
+RTX,RTX,Industrials,control,
+DE,Deere,Industrials,control,
+UPS,UPS,Industrials,control,
+LIN,Linde,Materials,control,
+SHW,Sherwin-Williams,Materials,control,
+APD,Air Products,Materials,control,
+ECL,Ecolab,Materials,control,
+FCX,Freeport-McMoRan,Materials,control,
+NEM,Newmont,Materials,control,
+NEE,NextEra Energy,Utilities,control,
+DUK,Duke Energy,Utilities,control,
+SO,Southern Company,Utilities,control,
+AEP,American Electric Power,Utilities,control,
+D,Dominion Energy,Utilities,control,
+EXC,Exelon,Utilities,control,
+PLD,Prologis,Real estate,control,
+AMT,American Tower,Real estate,control,
+SPG,Simon Property,Real estate,control,
+O,Realty Income,Real estate,control,
+PSA,Public Storage,Real estate,control,
+WELL,Welltower,Real estate,control,
