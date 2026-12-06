@@ -1,0 +1,486 @@
+ticker,name,sector
+A,Agilent Technologies,Health care
+AAPL,Apple Inc.,Information technology
+ABBV,AbbVie,Health care
+ABNB,Airbnb,Consumer discretionary
+ABT,Abbott Laboratories,Health care
+ACGL,Arch Capital Group,Financials
+ACN,Accenture,Information technology
+ADBE,Adobe Inc.,Information technology
+ADI,Analog Devices,Information technology
+ADM,Archer Daniels Midland,Consumer staples
+ADP,Automatic Data Processing,Industrials
+ADSK,Autodesk,Information technology
+AEE,Ameren,Utilities
+AEP,American Electric Power,Utilities
+AES,AES Corporation,Utilities
+AFL,Aflac,Financials
+AIG,American International Group,Financials
+AIZ,Assurant,Financials
+AJG,Arthur J. Gallagher & Co.,Financials
+AKAM,Akamai Technologies,Information technology
+ALB,Albemarle Corporation,Materials
+ALGN,Align Technology,Health care
+ALL,Allstate,Financials
+ALLE,Allegion,Industrials
+AMCR,Amcor,Materials
+AME,Ametek,Industrials
+AMGN,Amgen,Health care
+AMP,Ameriprise Financial,Financials
+AMT,American Tower,Real estate
+AON,Aon plc,Financials
+AOS,A. O. Smith,Industrials
+APA,APA Corporation,Energy
+APD,Air Products,Materials
+APH,Amphenol,Information technology
+APO,Apollo Global Management,Financials
+APP,AppLovin,Communication services
+APTV,Aptiv,Consumer discretionary
+ARE,Alexandria Real Estate Equities,Real estate
+ARES,Ares Management,Financials
+ATO,Atmos Energy,Utilities
+AVY,Avery Dennison,Materials
+AWK,American Water Works,Utilities
+AXON,Axon Enterprise,Industrials
+AXP,American Express,Financials
+AZO,AutoZone,Consumer discretionary
+BA,Boeing,Industrials
+BAC,Bank of America,Financials
+BALL,Ball Corporation,Materials
+BAX,Baxter International,Health care
+BBY,Best Buy,Consumer discretionary
+BDX,Becton Dickinson,Health care
+BE,Bloom Energy,Industrials
+BEN,Franklin Resources,Financials
+BF-B,Brown–Forman,Consumer staples
+BG,Bunge Global,Consumer staples
+BIIB,Biogen,Health care
+BKNG,Booking Holdings,Consumer discretionary
+BKR,Baker Hughes,Energy
+BLK,BlackRock,Financials
+BMY,Bristol Myers Squibb,Health care
+BNY,BNY Mellon,Financials
+BR,Broadridge Financial Solutions,Industrials
+BRK-B,Berkshire Hathaway,Financials
+BRO,Brown & Brown,Financials
+BSX,Boston Scientific,Health care
+BX,Blackstone Inc.,Financials
+BXP,"BXP, Inc.",Real estate
+C,Citigroup,Financials
+CAH,Cardinal Health,Health care
+CARR,Carrier Global,Industrials
+CASY,Casey's,Consumer staples
+CAT,Caterpillar Inc.,Industrials
+CB,Chubb Limited,Financials
+CBOE,Cboe Global Markets,Financials
+CBRE,CBRE Group,Real estate
+CCI,Crown Castle,Real estate
+CCL,Carnival Corporation,Consumer discretionary
+CDNS,Cadence Design Systems,Information technology
+CDW,CDW Corporation,Information technology
+CEG,Constellation Energy,Utilities
+CF,CF Industries,Materials
+CFG,Citizens Financial Group,Financials
+CHD,Church & Dwight,Consumer staples
+CHRW,C.H. Robinson,Industrials
+CHTR,Charter Communications,Communication services
+CI,Cigna,Health care
+CIEN,Ciena,Information technology
+CINF,Cincinnati Financial,Financials
+CL,Colgate-Palmolive,Consumer staples
+CLX,Clorox,Consumer staples
+CMCSA,Comcast,Communication services
+CME,CME Group,Financials
+CMG,Chipotle Mexican Grill,Consumer discretionary
+CMI,Cummins,Industrials
+CMS,CMS Energy,Utilities
+CNC,Centene Corporation,Health care
+CNP,CenterPoint Energy,Utilities
+COF,Capital One,Financials
+COHR,Coherent Corp.,Information technology
+COIN,Coinbase,Financials
+COO,Cooper Companies (The),Health care
+COP,ConocoPhillips,Energy
+COR,Cencora,Health care
+COST,Costco,Consumer staples
+CPAY,Corpay,Financials
+CPRT,Copart,Industrials
+CPT,Camden Property Trust,Real estate
+CRH,CRH plc,Materials
+CRL,Charles River Laboratories,Health care
+CRM,Salesforce,Information technology
+CRWD,CrowdStrike,Information technology
+CSCO,Cisco,Information technology
+CSGP,CoStar Group,Real estate
+CSX,CSX Corporation,Industrials
+CTAS,Cintas,Industrials
+CTSH,Cognizant,Information technology
+CVNA,Carvana,Consumer discretionary
+CVS,CVS Health,Health care
+CVX,Chevron Corporation,Energy
+D,Dominion Energy,Utilities
+DAL,Delta Air Lines,Industrials
+DASH,DoorDash,Consumer discretionary
+DD,DuPont,Industrials
+DDOG,Datadog,Information technology
+DE,Deere & Company,Industrials
+DECK,Deckers Brands,Consumer discretionary
+DELL,Dell Technologies,Information technology
+DG,Dollar General,Consumer staples
+DGX,Quest Diagnostics,Health care
+DHI,D. R. Horton,Consumer discretionary
+DHR,Danaher Corporation,Health care
+DIS,Walt Disney Company (The),Communication services
+DLTR,Dollar Tree,Consumer staples
+DOC,Healthpeak Properties,Real estate
+DOV,Dover Corporation,Industrials
+DOW,Dow Inc.,Materials
+DPZ,Domino's,Consumer discretionary
+DRI,Darden Restaurants,Consumer discretionary
+DTE,DTE Energy,Utilities
+DUK,Duke Energy,Utilities
+DVA,DaVita,Health care
+DVN,Devon Energy,Energy
+DXCM,Dexcom,Health care
+EBAY,eBay Inc.,Consumer discretionary
+ECHO,EchoStar,Communication services
+ECL,Ecolab,Materials
+ED,Consolidated Edison,Utilities
+EFX,Equifax,Industrials
+EG,Everest Group,Financials
+EIX,Edison International,Utilities
+EL,Estée Lauder Companies (The),Consumer staples
+ELV,Elevance Health,Health care
+EME,Emcor,Industrials
+EMR,Emerson Electric,Industrials
+EOG,EOG Resources,Energy
+EQT,EQT Corporation,Energy
+ERIE,Erie Indemnity,Financials
+ES,Eversource Energy,Utilities
+ESS,Essex Property Trust,Real estate
+ETR,Entergy,Utilities
+EVRG,Evergy,Utilities
+EW,Edwards Lifesciences,Health care
+EXC,Exelon,Utilities
+EXE,Expand Energy,Energy
+EXPD,Expeditors International,Industrials
+EXPE,Expedia Group,Consumer discretionary
+EXR,Extra Space Storage,Real estate
+F,Ford Motor Company,Consumer discretionary
+FANG,Diamondback Energy,Energy
+FAST,Fastenal,Industrials
+FCX,Freeport-McMoRan,Materials
+FDS,FactSet,Financials
+FDX,FedEx,Industrials
+FDXF,FedEx Freight,Industrials
+FE,FirstEnergy,Utilities
+FERG,Ferguson Enterprises,Industrials
+FFIV,"F5, Inc.",Information technology
+FICO,Fair Isaac,Information technology
+FIS,Fidelity National Information Services,Financials
+FISV,Fiserv,Financials
+FITB,Fifth Third Bancorp,Financials
+FIX,Comfort Systems USA,Industrials
+FLEX,Flex Ltd.,Information technology
+FOX,Fox Corporation (Class B),Communication services
+FOXA,Fox Corporation (Class A),Communication services
+FRT,Federal Realty Investment Trust,Real estate
+FSLR,First Solar,Information technology
+FTNT,Fortinet,Information technology
+FTV,Fortive,Industrials
+GD,General Dynamics,Industrials
+GDDY,GoDaddy,Information technology
+GE,GE Aerospace,Industrials
+GEHC,GE HealthCare,Health care
+GEN,Gen Digital,Information technology
+GEV,GE Vernova,Industrials
+GILD,Gilead Sciences,Health care
+GIS,General Mills,Consumer staples
+GL,Globe Life,Financials
+GLW,Corning Inc.,Information technology
+GM,General Motors,Consumer discretionary
+GNRC,Generac,Industrials
+GPC,Genuine Parts Company,Consumer discretionary
+GPN,Global Payments,Financials
+GRMN,Garmin,Consumer discretionary
+GS,Goldman Sachs,Financials
+GWW,W. W. Grainger,Industrials
+HAL,Halliburton,Energy
+HAS,Hasbro,Consumer discretionary
+HBAN,Huntington Bancshares,Financials
+HCA,HCA Healthcare,Health care
+HD,Home Depot (The),Consumer discretionary
+HIG,Hartford (The),Financials
+HII,Huntington Ingalls Industries,Industrials
+HLT,Hilton Worldwide,Consumer discretionary
+HON,Honeywell Technologies,Industrials
+HONA,Honeywell Aerospace,Industrials
+HOOD,Robinhood Markets,Financials
+HPE,Hewlett Packard Enterprise,Information technology
+HPQ,HP Inc.,Information technology
+HRL,Hormel Foods,Consumer staples
+HSIC,Henry Schein,Health care
+HST,Host Hotels & Resorts,Real estate
+HSY,Hershey Company (The),Consumer staples
+HUBB,Hubbell Incorporated,Industrials
+HUM,Humana,Health care
+HWM,Howmet Aerospace,Industrials
+IBKR,Interactive Brokers,Financials
+IBM,IBM,Information technology
+ICE,Intercontinental Exchange,Financials
+IDXX,Idexx Laboratories,Health care
+IEX,IDEX Corporation,Industrials
+IFF,International Flavors & Fragrances,Materials
+ILMN,"Illumina, Inc.",Health care
+INCY,Incyte,Health care
+INTC,Intel,Information technology
+INTU,Intuit,Information technology
+INVH,Invitation Homes,Real estate
+IP,International Paper,Materials
+IQV,IQVIA,Health care
+IR,Ingersoll Rand,Industrials
+IRM,Iron Mountain,Real estate
+ISRG,Intuitive Surgical,Health care
+IT,Gartner,Information technology
+ITW,Illinois Tool Works,Industrials
+IVZ,Invesco,Financials
+J,Jacobs Solutions,Industrials
+JBHT,J.B. Hunt,Industrials
+JBL,Jabil,Information technology
+JCI,Johnson Controls,Industrials
+JKHY,Jack Henry & Associates,Financials
+JNJ,Johnson & Johnson,Health care
+JPM,JPMorgan Chase,Financials
+KDP,Keurig Dr Pepper,Consumer staples
+KEY,KeyCorp,Financials
+KEYS,Keysight Technologies,Information technology
+KHC,Kraft Heinz,Consumer staples
+KIM,Kimco Realty,Real estate
+KKR,KKR & Co.,Financials
+KLAC,KLA Corporation,Information technology
+KMB,Kimberly-Clark,Consumer staples
+KMI,Kinder Morgan,Energy
+KO,Coca-Cola Company (The),Consumer staples
+KR,Kroger,Consumer staples
+L,Loews Corporation,Financials
+LDOS,Leidos,Industrials
+LEN,Lennar,Consumer discretionary
+LH,Labcorp,Health care
+LHX,L3Harris,Industrials
+LII,Lennox International,Industrials
+LIN,Linde plc,Materials
+LITE,Lumentum,Information technology
+LLY,Lilly (Eli),Health care
+LMT,Lockheed Martin,Industrials
+LNT,Alliant Energy,Utilities
+LOW,Lowe's,Consumer discretionary
+LULU,Lululemon Athletica,Consumer discretionary
+LUV,Southwest Airlines,Industrials
+LVS,Las Vegas Sands,Consumer discretionary
+LYB,LyondellBasell,Materials
+LYV,Live Nation Entertainment,Communication services
+MA,Mastercard,Financials
+MAA,Mid-America Apartment Communities,Real estate
+MAR,Marriott International,Consumer discretionary
+MAS,Masco,Industrials
+MCD,McDonald's,Consumer discretionary
+MCHP,Microchip Technology,Information technology
+MCK,McKesson,Health care
+MCO,Moody's Corporation,Financials
+MDLZ,Mondelez International,Consumer staples
+MDT,Medtronic,Health care
+MET,MetLife,Financials
+MGM,MGM Resorts,Consumer discretionary
+MKC,McCormick & Company,Consumer staples
+MLM,Martin Marietta Materials,Materials
+MMM,3M,Industrials
+MNST,Monster Beverage,Consumer staples
+MO,Altria,Consumer staples
+MOS,Mosaic Company (The),Materials
+MPC,Marathon Petroleum,Energy
+MPWR,Monolithic Power Systems,Information technology
+MRK,Merck & Co.,Health care
+MRNA,Moderna,Health care
+MRSH,Marsh McLennan,Financials
+MS,Morgan Stanley,Financials
+MSCI,MSCI,Financials
+MSI,Motorola Solutions,Information technology
+MTB,M&T Bank,Financials
+MTD,Mettler Toledo,Health care
+NCLH,Norwegian Cruise Line Holdings,Consumer discretionary
+NDAQ,"Nasdaq, Inc.",Financials
+NDSN,Nordson Corporation,Industrials
+NEE,NextEra Energy,Utilities
+NEM,Newmont,Materials
+NFLX,Netflix,Communication services
+NI,NiSource,Utilities
+NKE,"Nike, Inc.",Consumer discretionary
+NOC,Northrop Grumman,Industrials
+NOW,ServiceNow,Information technology
+NRG,NRG Energy,Utilities
+NSC,Norfolk Southern,Industrials
+NTAP,NetApp,Information technology
+NTRS,Northern Trust,Financials
+NUE,Nucor,Materials
+NVR,"NVR, Inc.",Consumer discretionary
+NWS,News Corp (Class B),Communication services
+NWSA,News Corp (Class A),Communication services
+NXPI,NXP Semiconductors,Information technology
+O,Realty Income,Real estate
+ODFL,Old Dominion,Industrials
+OKE,Oneok,Energy
+OKTA,"Okta, Inc.",Information technology
+OMC,Omnicom Group,Communication services
+ON,ON Semiconductor,Information technology
+ORLY,O'Reilly Automotive,Consumer discretionary
+OTIS,Otis Worldwide,Industrials
+OXY,Occidental Petroleum,Energy
+P,Everpure,Information technology
+PANW,Palo Alto Networks,Information technology
+PAYX,Paychex,Industrials
+PCAR,Paccar,Industrials
+PCG,PG&E Corporation,Utilities
+PEG,Public Service Enterprise Group,Utilities
+PEP,PepsiCo,Consumer staples
+PFE,Pfizer,Health care
+PFG,Principal Financial Group,Financials
+PG,Procter & Gamble,Consumer staples
+PGR,Progressive Corporation,Financials
+PH,Parker Hannifin,Industrials
+PHM,PulteGroup,Consumer discretionary
+PKG,Packaging Corporation of America,Materials
+PLD,Prologis,Real estate
+PLTR,Palantir Technologies,Information technology
+PM,Philip Morris International,Consumer staples
+PNC,PNC Financial Services,Financials
+PNR,Pentair,Industrials
+PNW,Pinnacle West Capital,Utilities
+PODD,Insulet Corporation,Health care
+PPG,PPG Industries,Materials
+PPL,PPL Corporation,Utilities
+PRU,Prudential Financial,Financials
+PSA,Public Storage,Real estate
+PSX,Phillips 66,Energy
+PTC,PTC Inc.,Information technology
+PWR,Quanta Services,Industrials
+PYPL,PayPal,Financials
+Q,Qnity Electronics,Information technology
+QCOM,Qualcomm,Information technology
+RCL,Royal Caribbean Group,Consumer discretionary
+RDDT,Reddit,Communication services
+REG,Regency Centers,Real estate
+REGN,Regeneron Pharmaceuticals,Health care
+RF,Regions Financial Corporation,Financials
+RJF,Raymond James Financial,Financials
+RL,Ralph Lauren Corporation,Consumer discretionary
+RMD,ResMed,Health care
+ROK,Rockwell Automation,Industrials
+ROL,"Rollins, Inc.",Industrials
+ROP,Roper Technologies,Information technology
+ROST,Ross Stores,Consumer discretionary
+RSG,Republic Services,Industrials
+RTX,RTX Corporation,Industrials
+RVTY,Revvity,Health care
+SBAC,SBA Communications,Real estate
+SBUX,Starbucks,Consumer discretionary
+SCHW,Charles Schwab Corporation,Financials
+SHW,Sherwin-Williams,Materials
+SJM,J.M. Smucker Company (The),Consumer staples
+SKYD,Skydance,Communication services
+SLB,Schlumberger,Energy
+SMCI,Supermicro,Information technology
+SNA,Snap-on,Industrials
+SNDK,Sandisk,Information technology
+SNPS,Synopsys,Information technology
+SO,Southern Company,Utilities
+SOLV,Solventum,Health care
+SPG,Simon Property Group,Real estate
+SPGI,S&P Global,Financials
+SRE,Sempra,Utilities
+STE,Steris,Health care
+STLD,Steel Dynamics,Materials
+STT,State Street Corporation,Financials
+STX,Seagate Technology,Information technology
+STZ,Constellation Brands,Consumer staples
+SW,Smurfit Westrock,Materials
+SWK,Stanley Black & Decker,Industrials
+SWKS,Skyworks Solutions,Information technology
+SYF,Synchrony Financial,Financials
+SYK,Stryker Corporation,Health care
+SYY,Sysco,Consumer staples
+T,AT&T,Communication services
+TDG,TransDigm Group,Industrials
+TDY,Teledyne Technologies,Information technology
+TECH,Bio-Techne,Health care
+TEL,TE Connectivity,Information technology
+TER,Teradyne,Information technology
+TFC,Truist Financial,Financials
+TGT,Target Corporation,Consumer staples
+TJX,TJX Companies,Consumer discretionary
+TKO,TKO Group Holdings,Communication services
+TMO,Thermo Fisher Scientific,Health care
+TMUS,T-Mobile US,Communication services
+TPL,Texas Pacific Land Corporation,Energy
+TPR,"Tapestry, Inc.",Consumer discretionary
+TRGP,Targa Resources,Energy
+TRMB,Trimble Inc.,Information technology
+TROW,T. Rowe Price,Financials
+TRV,Travelers Companies (The),Financials
+TSCO,Tractor Supply,Consumer discretionary
+TSLA,"Tesla, Inc.",Consumer discretionary
+TSN,Tyson Foods,Consumer staples
+TT,Trane Technologies,Industrials
+TTWO,Take-Two Interactive,Communication services
+TWLO,Twilio,Information technology
+TXN,Texas Instruments,Information technology
+TXT,Textron,Industrials
+TYL,Tyler Technologies,Information technology
+UAL,United Airlines Holdings,Industrials
+UBER,Uber,Industrials
+UDR,"UDR, Inc.",Real estate
+UHS,Universal Health Services,Health care
+ULTA,Ulta Beauty,Consumer discretionary
+UNH,UnitedHealth Group,Health care
+UNP,Union Pacific Corporation,Industrials
+UPS,United Parcel Service,Industrials
+URI,United Rentals,Industrials
+USB,U.S. Bancorp,Financials
+V,Visa Inc.,Financials
+VEEV,Veeva Systems,Health care
+VICI,Vici Properties,Real estate
+VLO,Valero Energy,Energy
+VLTO,Veralto,Industrials
+VMC,Vulcan Materials Company,Materials
+VMRK,Vivmark Residential,Real estate
+VRSK,Verisk Analytics,Industrials
+VRSN,Verisign,Information technology
+VRTX,Vertex Pharmaceuticals,Health care
+VST,Vistra Corp.,Utilities
+VTR,Ventas,Real estate
+VTRS,Viatris,Health care
+VYLR,Vylor,Consumer staples
+VZ,Verizon,Communication services
+WAB,Wabtec,Industrials
+WAT,Waters Corporation,Health care
+WDAY,"Workday, Inc.",Information technology
+WDC,Western Digital,Information technology
+WEC,WEC Energy Group,Utilities
+WELL,Welltower,Real estate
+WFC,Wells Fargo,Financials
+WM,Waste Management,Industrials
+WMB,Williams Companies,Energy
+WMT,Walmart,Consumer staples
+WRB,W. R. Berkley Corporation,Financials
+WSM,"Williams-Sonoma, Inc.",Consumer discretionary
+WST,West Pharmaceutical Services,Health care
+WTW,Willis Towers Watson,Financials
+WY,Weyerhaeuser,Real estate
+WYNN,Wynn Resorts,Consumer discretionary
+XEL,Xcel Energy,Utilities
+XOM,ExxonMobil,Energy
+XYL,Xylem Inc.,Industrials
+XYZ,"Block, Inc.",Financials
+YUM,Yum! Brands,Consumer discretionary
+ZBH,Zimmer Biomet,Health care
+ZBRA,Zebra Technologies,Information technology
+ZTS,Zoetis,Health care
