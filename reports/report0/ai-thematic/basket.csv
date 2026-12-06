@@ -18,9 +18,6 @@ AMZN,Amazon,Hyperscalers,hyperscaler,
 GOOGL,Alphabet,Hyperscalers,hyperscaler,
 META,Meta,Hyperscalers,hyperscaler,
 ORCL,Oracle,Hyperscalers,hyperscaler,
-000660.KS,SK Hynix,Memory,supplier,weekly analysis only (time-zone mismatch)
-005930.KS,Samsung Electronics,Memory,supplier,weekly analysis only (time-zone mismatch)
-SU.PA,Schneider Electric,Power and cooling,supplier,weekly analysis only (time-zone mismatch)
 AAPL,Apple,Information technology,control,
 CRM,Salesforce,Information technology,control,
 ADBE,Adobe,Information technology,control,
